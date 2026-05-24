@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Каталог - Мир книг</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+    <ul>
+        <li><a href="index.html">Главная</a></li>
+        <li><a href="catalog.html">Каталог</a></li>
+    </ul>
+    <hr>
+
+    <h1>Каталог книг</h1>
+
+    <div class="catalog-wrapper">
+        <div class="sidebar">
+            <div class="filters">
+                <h3>🔍 Фильтр</h3>
+                <input type="text" id="search-input" placeholder="Поиск...">
+                <select id="category-filter">
+                    <option value="all">Все категории</option>
+                    <option value="Роман-эпопея">Роман-эпопея</option>
+                    <option value="Философский роман">Философский роман</option>
+                    <option value="Мистический роман">Мистический роман</option>
+                </select>
+            </div>
+            <div id="cart" class="cart">
+
+            </div>
+        </div>
+        <div class="main-content">
+            <div id="products-container" class="products-grid">
+            </div>
+        </div>
+    </div>
+
+    <hr>
+    <footer>
+        <p>&copy; Все права защищены.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
