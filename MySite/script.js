@@ -1,16 +1,36 @@
-// ========== ГЛОБАЛЬНАЯ ПЕРЕМЕННАЯ ==========
 const booksCatalog = [
     { id: 1, title: "Война и мир. Том 1", author: "Лев Толстой", price: 599, category: "Роман-эпопея", link: "book1.html" },
     { id: 2, title: "Преступление и наказание", author: "Фёдор Достоевский", price: 449, category: "Философский роман", link: "book2.html" },
     { id: 3, title: "Мастер и Маргарита", author: "Михаил Булгаков", price: 529, category: "Мистический роман", link: "book3.html" }
 ];
 
-let cart = [];
+const CART_STORAGE_KEY = "cart";
 
-// ========== ПОДСЧЁТ СУММЫ (стрелочная) ==========
+let cart = loadCart();
+
+function loadCart() {
+    const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+
+    if (!savedCart) {
+        return [];
+    }
+
+    try {
+        const parsedCart = JSON.parse(savedCart);
+        return Array.isArray(parsedCart) ? parsedCart : [];
+    } catch (error) {
+        localStorage.removeItem(CART_STORAGE_KEY);
+        return [];
+    }
+}
+
+function saveCart() {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+}
+
+
 const calculateTotal = () => cart.reduce((sum, item) => sum + item.price, 0);
 
-// ========== ОТРИСОВКА КОРЗИНЫ ==========
 function renderCart() {
     const cartDiv = document.getElementById("cart");
     if (!cartDiv) return;
@@ -31,9 +51,10 @@ function renderCart() {
         cartDiv.innerHTML = `<h3>🛒 Корзина (${cart.length})</h3>${itemsHtml}`;
         
         document.querySelectorAll(".remove-item").forEach(btn => {
-            btn.addEventListener("click", () => {
+            btn.addEventListener("click", (e) => {
                 const idx = parseInt(btn.dataset.index);
                 cart.splice(idx, 1);
+                saveCart();
                 renderCart();
             });
         });
@@ -46,6 +67,7 @@ function renderCart() {
                 alert("Корзина уже пуста");
             } else {
                 cart = [];
+                saveCart();
                 renderCart();
                 alert("Корзина очищена");
             }
@@ -60,13 +82,13 @@ function renderCart() {
             } else {
                 alert(`✅ Оплата прошла успешно! Сумма: ${calculateTotal()}₽`);
                 cart = [];
+                saveCart();
                 renderCart();
             }
         };
     }
 }
 
-// ========== ФИЛЬТР + ОТРИСОВКА ТОВАРОВ ==========
 function filterAndRenderProducts() {
     const searchValue = document.getElementById("search-input")?.value.toLowerCase() || "";
     const categoryValue = document.getElementById("category-filter")?.value || "all";
@@ -103,12 +125,12 @@ function filterAndRenderProducts() {
         btn.onclick = () => {
             const book = booksCatalog.find(b => b.id === parseInt(btn.dataset.id));
             cart.push({ ...book });
+            saveCart();
             renderCart();
         };
     });
 }
 
-// ========== ЗАПУСК ==========
 document.addEventListener("DOMContentLoaded", () => {
     filterAndRenderProducts();
     renderCart();
